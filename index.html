@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Tap Rush Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg,#0f0f1a,#1a1a2e);
+    color: white;
+    text-align: center;
+}
+
+.screen {
+    display: none;
+    padding: 20px;
+}
+
+.active {
+    display: block;
+}
+
+h1 {
+    color: #00f5d4;
+}
+
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 16px;
+}
+
+.start-btn {
+    background: linear-gradient(45deg,#00f5d4,#3a86ff);
+}
+
+#game {
+    position: relative;
+    height: 300px;
+    margin-top: 20px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+}
+
+#clickBtn {
+    position: absolute;
+    padding: 18px;
+    border-radius: 12px;
+    background: linear-gradient(45deg,#ff4d6d,#ff006e);
+    color: white;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🏠 MENU -->
+<div id="menu" class="screen active">
+    <h1>⚡ Tap Rush</h1>
+    <p>Нажимай как можно быстрее!</p>
+    <button class="start-btn" onclick="startGame()">START</button>
+</div>
+
+<!-- 🎮 GAME -->
+<div id="gameScreen" class="screen">
+    <div class="stats">
+        <div>Score: <span id="score">0</span></div>
+        <div>Time: <span id="time">10</span></div>
+        <div>❤️ <span id="lives">3</span></div>
+    </div>
+
+    <div id="game">
+        <button id="clickBtn">TAP</button>
+    </div>
+</div>
+
+<!-- 🏁 RESULT -->
+<div id="resultScreen" class="screen">
+    <h1>Game Over</h1>
+    <p id="finalScore"></p>
+    <button onclick="goMenu()">Menu</button>
+</div>
+
+<script>
+let score = 0;
+let timeLeft = 20;
+let lives = 3;
+let speed = 1300;
+let gameRunning = false;
+
+const btn = document.getElementById("clickBtn");
+
+function show(screen) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(screen).classList.add("active");
+}
+
+function startGame() {
+    score = 0;
+    timeLeft = 20;
+    lives = 3;
+    speed = 1300;
+    gameRunning = true;
+
+    show("gameScreen");
+    moveBtn();
+    update();
+
+    timer = setInterval(() => {
+        timeLeft--;
+        update();
+
+        if (timeLeft <= 0 || lives <= 0) {
+            endGame();
+        }
+    }, 1000);
+}
+
+function update() {
+    scoreEl = document.getElementById("score");
+    timeEl = document.getElementById("time");
+    livesEl = document.getElementById("lives");
+
+    scoreEl.textContent = score;
+    timeEl.textContent = timeLeft;
+    livesEl.textContent = lives;
+}
+
+function moveBtn() {
+    if (!gameRunning) return;
+
+    let x = Math.random() * 250;
+    let y = Math.random() * 200;
+
+    btn.style.left = x + "px";
+    btn.style.top = y + "px";
+
+    setTimeout(() => {
+        if (gameRunning) {
+            lives--;
+            update();
+            moveBtn();
+        }
+    }, speed);
+}
+
+btn.onclick = () => {
+    if (!gameRunning) return;
+
+    score++;
+    speed *= 0.97; // ускорение
+    navigator.vibrate?.(50);
+
+    btn.style.transform = "scale(0.9)";
+    setTimeout(() => btn.style.transform = "scale(1)", 100);
+
+    moveBtn();
+    update();
+};
+
+function endGame() {
+    gameRunning = false;
+    clearInterval(timer);
+
+    document.getElementById("finalScore").textContent = "Score: " + score;
+    show("resultScreen");
+}
+
+function goMenu() {
+    show("menu");
+}
+</script>
+
+</body>
+</html>
